@@ -1,0 +1,42 @@
+---
+title: "CapitolGains"
+subtitle: "House stock trades, matched to the companies behind them"
+description: "CapitolGains turns House stock trade disclosures, including scanned PDFs, into a searchable app. A fine-tuned model matches each trade to its company, and a question box answers with citations to SEC filings and the original reports."
+author:
+  - name: Connor Elkin
+  - name: Daniel Schwartz
+  - name: Dixun Cui
+  - name: Emmanuel Sylvester
+  - name: Sreya Chagarlamudi
+categories: [LLM, RAG, Fine-tuning, Kubernetes]
+image: cover.jpg
+image-alt: "The CapitolGains logo next to a list of recent House stock trades and a cited answer naming Nancy Pelosi as the member with the largest NVDA sales."
+other-links:
+  - text: Code on GitHub
+    icon: github
+    href: https://github.com/emansyl/ac215_CapitolGains
+  - text: Demo video
+    icon: play-btn
+    href: https://drive.google.com/file/d/10i663X3sWbQ7_6MOmwZZJ9JpD0Or58Zp/view?usp=sharing
+---
+
+## Problem
+
+House stock trade disclosures are public, but they are posted as individual PDFs that are difficult to parse at scale. Some are clean typed forms. Others are sideways paper scans or use vague asset names like `Alphabet Inc. CL A` with no ticker attached.
+
+We built CapitolGains to make that archive searchable alongside company disclosures, so answering questions like “Who in Congress sold Microsoft stock?” or “What risks does Microsoft flag in its annual report?” takes a single query instead of digging through raw PDFs. Journalists, researchers, and other readers can follow results back to the original filings.
+
+![The House Members directory, listing each member with their number of recorded trades](members-directory.png){fig-alt="A web page titled House Members showing a search box and a grid of cards. Each card has a member name, district, number of recorded trades, and the date of their most recent transaction."}
+
+## Data
+
+- **House trade reports:** An initial snapshot of 972 periodic transaction reports from 2025 and 2026, including 122 scanned PDFs.
+- **Company filings:** Financial facts and annual reports from SEC EDGAR for Apple, Amazon, JPMorgan, Microsoft, and NVIDIA, plus the SEC's mapping of company names and tickers. Trade browsing extends beyond these five companies; detailed reports and filing Q&A retain this scope.
+
+Downloads are stored alongside manifests and content hashes, which identify the source snapshots used in processing and training.
+
+## Approach
+
+*PDF extraction and OCR.* Typed reports are parsed directly, while scanned filings go through optical character recognition. Because paper forms frequently arrive sideways, we test all four rotations and keep whichever produces the most readable words. We also remove table grid lines that interfere with dates. Together, these fixes recovered 94 of the 122 scans and increased extracted trades from 11,205 to 20,509.
+
+*Ticker resolution.* When a filing omits the ticker, a fuzzy matcher retrieves five candidates from the SEC company list. A small, fine-tuned Qwen model then produces a match or flags uncertainty. We generated training examples by masking printed tickers and training the model to recover the hidden symbol, avoiding a separate labeling service.
