@@ -10,6 +10,8 @@ author:
     github: daiphuongngo
     linkedin: daiphuongngo
   - name: Jussan da Silva Bahia Nascimento
+    github: JussanN
+    linkedin: jussan-nascimento-23a1028a
 categories: [LLM, RAG, Kubernetes, Machine Learning]
 image: cover.jpg
 image-alt: "A historic New York City brownstone with digital architectural overlays illustrating LandmarkersAI's AI-powered renovation review and preservation guidance."
